@@ -20,10 +20,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
       - run: dotnet build GlideDesk.csproj -c Release
@@ -37,16 +37,17 @@ jobs:
       - name: Package and verify both Mac bundles
         if: runner.os == 'macOS'
         run: |
-          python3 package.py --rid osx-arm64 --out .artifacts/arm
-          python3 package.py --rid osx-x64 --out .artifacts/intel
-          .artifacts/arm/osx-arm64/GlideDesk.app/Contents/MacOS/GlideDesk &
+          python3 package.py --rid osx-arm64 --out mac-output/arm
+          python3 package.py --rid osx-x64 --out mac-output/intel
+          mac-output/arm/osx-arm64/GlideDesk.app/Contents/MacOS/GlideDesk &
           pid=$!
           sleep 6
           kill -0 "$pid"
           kill "$pid"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: runner.os == 'macOS'
         with:
           name: mac-packages
-          path: .artifacts/*/*.zip
+          path: mac-output/*/*.zip
+          if-no-files-found: error
           retention-days: 3
