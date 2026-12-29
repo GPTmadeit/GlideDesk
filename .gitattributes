@@ -1,0 +1,9 @@
+* text=auto
+*.cs text eol=lf
+*.axaml text eol=lf
+*.csproj text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.ico binary
+*.icns binary

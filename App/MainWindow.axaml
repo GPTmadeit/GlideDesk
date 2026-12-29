@@ -1,0 +1,153 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:GlideDesk" x:Class="GlideDesk.MainWindow"
+        Width="1080" Height="746" MinWidth="870" MinHeight="610"
+        WindowStartupLocation="CenterScreen" Title="GlideDesk" Icon="/App/GlideDesk.png">
+  <Grid RowDefinitions="76,*,52">
+    <Border BorderBrush="#293139" BorderThickness="0,0,0,1" Padding="26,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
+          <Image Source="/App/GlideDesk.png" Width="42" Height="42"/>
+          <TextBlock Text="GlideDesk" FontSize="23" LetterSpacing="-0.7" FontWeight="Bold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="0,0,24,0">
+          <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#83909B"/>
+          <TextBlock x:Name="StateLabel" FontSize="13" Foreground="#C3CFD9" Text="Sharing off"/>
+        </StackPanel>
+        <Button x:Name="Help" Grid.Column="3" FontSize="13" Background="#1C242B" BorderThickness="1" BorderBrush="#333F48">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Width="16" Height="16" Data="M10,0 A10,10 0 1 0 10,20 A10,10 0 1 0 10,0 M10,1.6 A8.4,8.4 0 1 1 10,18.4 A8.4,8.4 0 1 1 10,1.6 M7,7 C7,3 13.5,3 13.5,7 C13.5,10 10.8,9.5 10.8,12 L9.2,12 C9.2,9 11.8,9 11.8,7 C11.8,5.1 8.6,5.1 8.6,7 Z M9,14 L11,14 L11,16 L9,16Z"/>
+            <TextBlock Text="How to connect"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="*,342">
+      <Grid Margin="30,25,27,22" RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="LayoutTitle" Text="Computer layout" FontSize="23" FontWeight="SemiBold" LetterSpacing="-0.45"/>
+          <Border Grid.Column="1" CornerRadius="14" Background="#202930" Padding="11,5" VerticalAlignment="Center">
+            <TextBlock x:Name="CountLabel" Classes="small" Text="0 connected"/>
+          </Border>
+        </Grid>
+        <TextBlock x:Name="Subtitle" Grid.Row="1" Classes="muted" Margin="0,6,0,18" Text="Place each computer on the edge where its screen sits."/>
+        <Border Grid.Row="2" BorderBrush="#2A353F" BorderThickness="1" CornerRadius="15" Background="#141B21" ClipToBounds="True">
+          <Grid>
+            <ui:DotField/>
+            <Viewbox Margin="18,15" Stretch="Uniform">
+              <Canvas Width="596" Height="388" x:Name="Map"/>
+            </Viewbox>
+          </Grid>
+        </Border>
+        <Grid Grid.Row="3" Margin="0,16,0,0" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,10,0">
+            <TextBlock x:Name="HintTitle" Text="Add a computer" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Hint" Classes="muted" Text="Choose an edge, then start sharing to pair another computer."/>
+          </StackPanel>
+          <Button Grid.Column="1" x:Name="RemovePeer" Classes="stop" Content="Disconnect" IsVisible="False"/>
+        </Grid>
+      </Grid>
+      <Border Grid.Column="1" Background="#181E24" BorderBrush="#2A333B" BorderThickness="1,0,0,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="25,26,25,20">
+            <TextBlock FontWeight="SemiBold" FontSize="18" Text="Connection"/>
+            <Border Margin="0,15,0,12" Background="#0F151A" Padding="4" CornerRadius="9" x:Name="RolePicker">
+              <Grid ColumnDefinitions="*,*">
+                <Button x:Name="HostTab" Classes="tab current" Content="Host"/>
+                <Button Grid.Column="1" x:Name="JoinTab" Classes="tab" Content="Join"/>
+              </Grid>
+            </Border>
+            <TextBlock Classes="muted" x:Name="RoleText" Text="Use this computer’s mouse and keyboard to control the others."/>
+            <TextBlock Classes="label" x:Name="AddressTitle" Text="Local address" Margin="0,17,0,8"/>
+            <ComboBox x:Name="Addresses" HorizontalAlignment="Stretch"/>
+            <StackPanel x:Name="Browse" IsVisible="False" Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,11,0,0">
+                <TextBlock Classes="label" VerticalAlignment="Center" Text="Nearby computers"/>
+                <Button x:Name="Rescan" Grid.Column="1" Classes="tab" Foreground="#74E9CB" Content="Refresh" Padding="5,6"/>
+              </Grid>
+              <Border CornerRadius="9" BorderThickness="1" BorderBrush="#36444F" Background="#11171C" Padding="4">
+                <Grid>
+                  <TextBlock x:Name="Searching" Classes="muted" Margin="10" Text="Looking for hosts…"/>
+                  <ListBox x:Name="Machines" MaxHeight="170" Background="Transparent" Padding="0" IsVisible="False"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4">
+                          <PathIcon VerticalAlignment="Center" Width="21" Height="21" Foreground="#70DDC6"
+                            Data="M2 2H22V16H13V19H17V21H7V19H11V16H2Z M4 4V14H20V4Z"/>
+                          <StackPanel Grid.Column="1" Margin="11,0,4,0" Spacing="2">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Classes="small" Text="{Binding Address}"/>
+                          </StackPanel>
+                          <Ellipse Grid.Column="2" Fill="#63DEB9" Width="7" Height="7"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </Border>
+            </StackPanel>
+            <TextBox x:Name="Destination" Watermark="Enter the host’s IP address" IsVisible="False" MaxLength="64"/>
+            <Button x:Name="Manual" Classes="tab" Padding="0,7" Margin="0,4,0,0" HorizontalAlignment="Left" IsVisible="False" Foreground="#80D9C5" Content="Enter an IP address instead"/>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+              <Button x:Name="Primary" Classes="primary" Height="42" HorizontalAlignment="Stretch" Content="Start sharing"/>
+              <Button Grid.Column="1" x:Name="Pause" Height="42" IsVisible="False" Margin="8,0,0,0" Content="Pause"/>
+            </Grid>
+            <TextBlock x:Name="Message" IsVisible="False" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="13" Foreground="#FDC49A"/>
+            <Border Height="1" Margin="0,23" Background="#303841"/>
+            <StackPanel x:Name="SwitchControls">
+              <TextBlock FontWeight="SemiBold" FontSize="18" Text="Switching" Margin="0,0,0,17"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Text="Edge delay"/>
+                <TextBlock Grid.Column="1" x:Name="DelayValue" FontWeight="Medium" FontSize="13" Foreground="#64E6C6"/>
+              </Grid>
+              <Slider x:Name="Dwell" Minimum="0" Maximum="500" TickFrequency="10" IsSnapToTickEnabled="True" Value="140" Margin="0,2,0,11"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Text="Pointer speed"/>
+                <TextBlock Grid.Column="1" x:Name="SpeedValue" FontWeight="Medium" FontSize="13" Foreground="#64E6C6"/>
+              </Grid>
+              <Slider x:Name="Speed" Minimum="25" Maximum="200" Value="100" IsSnapToTickEnabled="True" TickFrequency="5" Margin="0,2,0,9"/>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                <TextBlock Classes="label" Text="Protect corners" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="Corners" Grid.Column="1" IsChecked="True" ToolTip.Tip="Prevent switching within 40 pixels of a corner."/>
+              </Grid>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="label" Text="Share text clipboard" VerticalAlignment="Center"/>
+              <ToggleSwitch x:Name="ShareText" Grid.Column="1"/>
+            </Grid>
+            <TextBlock x:Name="ClipDetail" Classes="muted" FontSize="12" LineHeight="17" Margin="0,2,0,0" Text="Both computers must allow sharing."/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <Border Grid.Row="2" Padding="28,0" BorderBrush="#293139" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="5">
+          <TextBlock Classes="key" x:Name="ControlKey" Text="Ctrl"/><TextBlock Classes="key" x:Name="AltKey" Text="Alt"/><TextBlock Classes="key" Text="Esc"/>
+          <TextBlock Classes="small" x:Name="EscapeLabel" VerticalAlignment="Center" Margin="6,0" Text="Return to this computer"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <PathIcon Width="13" Height="15" Foreground="#91A4B2" Data="M3 9V6A6 6 0 0 1 15 6V9H16Q18 9 18 11V20Q18 22 16 22H2Q0 22 0 20V11Q0 9 2 9Z M5 9H13V6A4 4 0 0 0 5 6Z M2 11V20H16V11Z M8 14H10V17H8Z"/>
+          <TextBlock Classes="small" Text="Local network  ·  TLS encryption"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border Grid.RowSpan="3" KeyboardNavigation.TabNavigation="Cycle" x:Name="Overlay" IsVisible="False" Background="#B4080D10" Padding="28">
+      <Border MaxWidth="468" Background="#1A2229" BorderThickness="1" BorderBrush="#3A4752" CornerRadius="16"
+              Padding="27" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="17">
+          <TextBlock x:Name="ModalTitle" FontWeight="SemiBold" FontSize="22" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Body" Classes="muted" FontSize="14" LineHeight="22"/>
+          <Border x:Name="CodePanel" Background="#10181D" CornerRadius="10" Padding="14">
+            <TextBlock x:Name="Code" FontSize="21" FontWeight="SemiBold" LetterSpacing="1" TextAlignment="Center" Foreground="#6EEDCD"/>
+          </Border>
+          <TextBlock x:Name="Note" Classes="muted"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button x:Name="Decline" Content="Decline"/>
+            <Button x:Name="Confirm" Classes="primary" Content="Codes match"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

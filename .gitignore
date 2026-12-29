@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+*.zip
+.DS_Store
+*.tar.gz
+.artifacts/
+.vs/
+.idea/
