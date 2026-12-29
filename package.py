@@ -42,7 +42,7 @@ for rid in ([args.rid] if args.rid else targets):
             metadata = dict(CFBundleName="GlideDesk", CFBundleDisplayName="GlideDesk",
                 CFBundleExecutable="GlideDesk", CFBundleIconFile="GlideDesk.icns",
                 CFBundleIdentifier="com.gptmadeit.glidedesk", CFBundlePackageType="APPL",
-                CFBundleVersion="1", CFBundleShortVersionString="0.1.0",
+                CFBundleVersion="2", CFBundleShortVersionString="0.2.0",
                 LSMinimumSystemVersion="14.0", NSHighResolutionCapable=True,
                 NSLocalNetworkUsageDescription="Discover and connect to your other GlideDesk computers.")
             (contents / "Info.plist").write_bytes(plistlib.dumps(metadata))

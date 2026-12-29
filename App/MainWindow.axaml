@@ -4,7 +4,7 @@
         WindowStartupLocation="CenterScreen" Title="GlideDesk" Icon="/App/GlideDesk.png">
   <Grid RowDefinitions="76,*,52">
     <Border BorderBrush="#293139" BorderThickness="0,0,0,1" Padding="26,0">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
         <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
           <Image Source="/App/GlideDesk.png" Width="42" Height="42"/>
           <TextBlock Text="GlideDesk" FontSize="23" LetterSpacing="-0.7" FontWeight="Bold" VerticalAlignment="Center"/>
@@ -13,7 +13,8 @@
           <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#83909B"/>
           <TextBlock x:Name="StateLabel" FontSize="13" Foreground="#C3CFD9" Text="Sharing off"/>
         </StackPanel>
-        <Button x:Name="Help" Grid.Column="3" FontSize="13" Background="#1C242B" BorderThickness="1" BorderBrush="#333F48">
+        <Button x:Name="Preferences" Grid.Column="3" FontSize="13" Margin="0,0,10,0" Content="Settings"/>
+        <Button x:Name="Help" Grid.Column="4" FontSize="13" Background="#1C242B" BorderThickness="1" BorderBrush="#333F48">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <PathIcon Width="16" Height="16" Data="M10,0 A10,10 0 1 0 10,20 A10,10 0 1 0 10,0 M10,1.6 A8.4,8.4 0 1 1 10,18.4 A8.4,8.4 0 1 1 10,1.6 M7,7 C7,3 13.5,3 13.5,7 C13.5,10 10.8,9.5 10.8,12 L9.2,12 C9.2,9 11.8,9 11.8,7 C11.8,5.1 8.6,5.1 8.6,7 Z M9,14 L11,14 L11,16 L9,16Z"/>
             <TextBlock Text="How to connect"/>
@@ -132,6 +133,33 @@
         </StackPanel>
       </Grid>
     </Border>
+    <Border Grid.RowSpan="3" KeyboardNavigation.TabNavigation="Cycle" x:Name="SettingsSheet" IsVisible="False" Background="#B4080D10" Padding="24">
+      <Border Width="488" Background="#1A2229" BorderThickness="1" BorderBrush="#3A4752" CornerRadius="16"
+              Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold"/>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+              <TextBlock Text="Start GlideDesk at sign-in" Classes="label" VerticalAlignment="Center"/>
+              <ToggleSwitch Grid.Column="1" x:Name="LaunchOnLogin"/>
+            </Grid>
+            <TextBlock x:Name="LoginHint" Classes="muted"/>
+            <TextBlock Text="Remembered computers" Classes="label" Margin="0,4,0,0"/>
+            <ScrollViewer MaxHeight="140" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel x:Name="DeviceRows"/>
+            </ScrollViewer>
+            <Border Height="1" Background="#37404A"/>
+            <TextBlock x:Name="VersionText" Classes="label"/>
+            <TextBlock x:Name="UpdateStatus" Text="Get new releases directly from GitHub." Classes="muted"/>
+            <WrapPanel>
+              <Button x:Name="CheckNow" Content="Check for updates" Margin="0,0,8,0"/>
+              <Button x:Name="InstallNow" Content="Download update" IsVisible="False" Classes="primary"/>
+            </WrapPanel>
+            <Button x:Name="Done" Classes="primary" Content="Done" HorizontalAlignment="Right"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
     <Border Grid.RowSpan="3" KeyboardNavigation.TabNavigation="Cycle" x:Name="Overlay" IsVisible="False" Background="#B4080D10" Padding="28">
       <Border MaxWidth="468" Background="#1A2229" BorderThickness="1" BorderBrush="#3A4752" CornerRadius="16"
               Padding="27" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -142,6 +170,10 @@
             <TextBlock x:Name="Code" FontSize="21" FontWeight="SemiBold" LetterSpacing="1" TextAlignment="Center" Foreground="#6EEDCD"/>
           </Border>
           <TextBlock x:Name="Note" Classes="muted"/>
+          <StackPanel x:Name="RememberChoices">
+            <CheckBox x:Name="Remember" IsChecked="True" Content="Remember this computer and reconnect"/>
+            <CheckBox x:Name="LoginChoice" IsChecked="True" Content="Start GlideDesk when I sign in"/>
+          </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
             <Button x:Name="Decline" Content="Decline"/>
             <Button x:Name="Confirm" Classes="primary" Content="Codes match"/>

@@ -1,0 +1,52 @@
+name: Desktop checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.axaml'
+      - package.py
+      - .github/workflows/verify.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build GlideDesk.csproj -c Release
+      - run: dotnet run --project Tests/Checks.csproj -c Release
+      - name: Test input on disposable X11 display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth xdotool libxtst6
+          env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 GLIDEDESK_TEST_XVFB=yes xvfb-run -n 187 -s "-screen 0 1024x768x24 -nolisten tcp" dotnet run --no-build --project Tests/Checks.csproj -c Release -- x11
+      - name: Package and verify both Mac bundles
+        if: runner.os == 'macOS'
+        run: |
+          python3 package.py --rid osx-arm64 --out .artifacts/arm
+          python3 package.py --rid osx-x64 --out .artifacts/intel
+          .artifacts/arm/osx-arm64/GlideDesk.app/Contents/MacOS/GlideDesk &
+          pid=$!
+          sleep 6
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: mac-packages
+          path: .artifacts/*/*.zip
+          retention-days: 3

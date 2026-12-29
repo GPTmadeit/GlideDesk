@@ -7,3 +7,9 @@ obj/
 .artifacts/
 .vs/
 .idea/
+
+*.pfx
+*.key
+*.dpapi
+identity.bin
+devices.json

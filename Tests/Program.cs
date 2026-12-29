@@ -11,6 +11,7 @@ static async Task Until(Func<bool> cond, string name)
     for (int i = 0; i < 200 && !cond(); i++) await Task.Delay(40);
     Expect(cond(), name);
 }
+if (args is ["verify", var source]) { await UpdateChecks.Run(source); return; }
 if (args.Contains("x11"))
 {
     await LinuxCheck.Run();
@@ -123,6 +124,7 @@ finally
     c.Stop(); h.Stop(); await Task.WhenAll(ht, ct).WaitAsync(TimeSpan.FromSeconds(6));
     Console.WriteLine("Host " + h.Notice + " / Client " + c.Notice);
 }
+await PairChecks.Run(Expect, Until);
 Console.WriteLine("All checks passed.");
 
 class Target : ITarget

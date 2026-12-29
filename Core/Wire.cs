@@ -8,19 +8,27 @@ using System.Text;
 
 namespace GlideDesk;
 
-public record Request(string Name, string Address, string Code, bool Hosting);
+public record Request(string Name, string Address, string Code, bool Hosting)
+{
+    public bool Remember { get; set; } = true;
+    public bool Launch { get; set; } = true;
+}
 
 public static class Wire
 {
     public const int Port = 41873;
     public const int MaxText = 65536;
-    public static X509Certificate2 Identity()
+    public static byte[] CreateIdentity()
     {
         using var rsa = RSA.Create(3072);
         var request = new CertificateRequest("CN=GlideDesk", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment, true));
-        using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-10), DateTimeOffset.UtcNow.AddDays(2));
-        var pfx = cert.Export(X509ContentType.Pfx);
+        using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-10), DateTimeOffset.UtcNow.AddYears(10));
+        return cert.Export(X509ContentType.Pfx);
+    }
+    public static X509Certificate2 Identity()
+    {
+        var pfx = CreateIdentity();
         try { return X509CertificateLoader.LoadPkcs12(pfx, null); }
         finally { CryptographicOperations.ZeroMemory(pfx); }
     }
@@ -102,6 +110,7 @@ public sealed class Peer(string name, string address, ScreenRect screen, Stream 
     readonly CancellationTokenSource stop = CancellationTokenSource.CreateLinkedTokenSource(parent);
     readonly SemaphoreSlim signal = new(0);
     readonly LinkedList<Frame> pending = [];
+    public string Pin { get; init; } = "";
     public string Name => name;
     public string Address => address;
     public ScreenRect Screen => screen;
@@ -167,6 +176,7 @@ public sealed class Peer(string name, string address, ScreenRect screen, Stream 
     }
     public async Task Run(Action<Frame> handle)
     {
+        Interlocked.Exchange(ref lastPong, Environment.TickCount64);
         var ct = stop.Token;
         var tasks = new[] { WriteLoop(ct), Watch(ct), ReadLoop(handle, ct) };
         try { await await Task.WhenAny(tasks); }

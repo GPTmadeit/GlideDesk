@@ -1,7 +1,7 @@
 namespace GlideDesk;
 
 public enum Edge { Left, Right, Top, Bottom }
-public enum Op { Hello, Accept, Enter, Move, Button, Key, Wheel, Leave, Text, Ping, Pong, Stop, Share }
+public enum Op { Hello, Accept, Enter, Move, Button, Key, Wheel, Leave, Text, Ping, Pong, Stop, Share, Trust }
 public readonly record struct Frame(Op Op, int A = 0, int B = 0, string? Text = null);
 public readonly record struct PointI(int X, int Y);
 public readonly record struct ScreenRect(int X, int Y, int Width, int Height)

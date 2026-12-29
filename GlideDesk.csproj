@@ -5,14 +5,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GlideDesk</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>App\GlideDesk.ico</ApplicationIcon>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Tests/**/*.cs"/><AvaloniaResource Include="App/GlideDesk.png"/>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16"/>
+    <Compile Remove="Tests/**/*.cs;ReleaseTool/**/*.cs"/><AvaloniaResource Include="App/GlideDesk.png"/>
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24"/>
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24"/>
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24"/>

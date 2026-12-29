@@ -29,11 +29,12 @@ public partial class MainWindow : Window
     readonly Options options = new();
     readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromMilliseconds(230) };
     sealed record Settings(int Delay, int Speed, bool Corners);
-    static readonly string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GlideDesk");
+    static readonly string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "GlideDesk");
     static readonly string file = Path.Combine(folder, "settings.json");
     public MainWindow()
     {
         InitializeComponent();
+        InitPreferences();
         try
         {
             if (File.Exists(file) && JsonSerializer.Deserialize<Settings>(File.ReadAllText(file)) is { } p)
@@ -64,7 +65,7 @@ public partial class MainWindow : Window
         };
         Confirm.Click += (_, _) => CloseModal(true);
         Decline.Click += (_, _) => CloseModal(false);
-        RemovePeer.Click += (_, _) => { picked?.Close(); picked = null; Refresh(); };
+        RemovePeer.Click += (_, _) => { if (picked != null) session?.Disconnect(picked); picked = null; Refresh(); };
         Closing += async (_, e) =>
         {
             if (closing) return;
@@ -126,6 +127,7 @@ public partial class MainWindow : Window
     }
     void Refresh()
     {
+        SyncStartup();
         bool running = session != null;
         Dictionary<Edge, Peer> peers = session?.Snapshot() ?? [];
         RolePicker.IsEnabled = !running;
@@ -150,29 +152,56 @@ public partial class MainWindow : Window
         else if (session!.Focus is { } focus) StateLabel.Text = host ? "Controlling " + focus.Name : "Controlled by " + focus.Name;
         else if (peers.Count > 0) StateLabel.Text = "Connected";
         else StateLabel.Text = host && session.Status.StartsWith("Listening") ? "Ready to pair" : session.Status;
+        if (host && session?.Status is string status && status.StartsWith("Listening on ") && Addresses.SelectedItem?.ToString()?.EndsWith(status[13..]) != true)
+        {
+            var active = new NetworkChoice(status[13..]);
+            Addresses.ItemsSource = new[] { active }; Addresses.SelectedItem = active;
+        }
         StatusDot.Fill = ColorOf(!running ? "#84939E" : options.Paused ? "#E9BC7B" : "#69E5C3");
         ClipDetail.Text = !options.Clipboard ? "Both computers must allow sharing." :
             peers.Count == 0 ? "Text will be sent on switch, including sensitive text." : peers.Values.Count(p => p.Share) + " of " + peers.Count + " also enabled sharing.";
-        if (session != null) SetMessage(session.Notice);
+        if (session != null) SetMessage(startupError ?? session.Notice);
+        if (!host && running && peers.Values.FirstOrDefault() is { } current && Machines.SelectedItem is Nearby prev && prev.Address != current.Address)
+        {
+            Machines.ItemsSource = new[] { new Nearby(current.Name, current.Address) };
+            Machines.SelectedIndex = 0;
+        }
         DrawLayout(peers);
     }
-    async void StartOrStop()
+    async void StartOrStop(bool restore = false)
     {
-        if (session != null) { session.Stop(); return; }
+        if (session != null)
+        {
+            session.Stop();
+            try { store?.Suspend(); } catch (Exception ex) { SetMessage(ex.Message); }
+            return;
+        }
+        if (restore && host && store?.Current.Adapter is string id)
+        {
+            if (Addresses.ItemsSource is IEnumerable<NetworkChoice> choices)
+                Addresses.SelectedItem = choices.FirstOrDefault(a => PairStore.Adapter(a.Ip) == id);
+        }
         var address = host ? (Addresses.SelectedItem as NetworkChoice)?.Ip : manual ? Destination.Text?.Trim() : (Machines.SelectedItem as Nearby)?.Address;
-        if (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork
-            || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.Broadcast))
+        if (!restore && (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork
+            || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.Broadcast)))
         {
             SetMessage(host ? "Connect to a local network and select Host again." : "Enter the host’s IPv4 address, such as 192.168.1.25.");
             return;
         }
         SetMessage("");
         CancelSearch(); options.Paused = false;
-        var live = new Session(host, options, Approve, ReadClipboard, WriteClipboard);
+        if (restore && !host && store?.Current.LastHost is string pin && store.Get(pin, false) is { } known)
+        {
+            Machines.ItemsSource = new[] { new Nearby(known.Name, known.Address) };
+            Machines.SelectedIndex = 0;
+            Machines.IsVisible = true; Searching.IsVisible = false;
+        }
+        var live = new Session(host, options, Approve, ReadClipboard, WriteClipboard, store: store);
         live.NextEdge = preferred; session = live; Refresh();
-        work = Task.Run(() => live.Run(ip.ToString()));
+        work = Task.Run(() => live.Run(address ?? "", restore));
         await work;
         session = null; options.Paused = false; CloseModal(false);
+        if (host && !closing && !pendingClose) Choose(true);
         ShareText.IsChecked = false;
         Refresh(); SetMessage(live.Notice);
         if (!host && !manual && !closing && !pendingClose) Search();
@@ -194,6 +223,10 @@ public partial class MainWindow : Window
         {
             if (ct.IsCancellationRequested || closing) { result.TrySetResult(false); return; }
             answer = result;
+            pending = req;
+            RememberChoices.IsVisible = store != null;
+            Remember.IsChecked = req.Remember;
+            LoginChoice.IsChecked = req.Launch;
             ModalTitle.Text = "Pair with " + req.Name + "?";
             Body.Text = (req.Hosting ? "This computer will control " : "Allow mouse and keyboard control from ") +
                 req.Name + " (" + req.Address + "). Compare all eight groups on both screens.";
@@ -208,6 +241,7 @@ public partial class MainWindow : Window
     }
     void ShowHelp()
     {
+        RememberChoices.IsVisible = false;
         ModalTitle.Text = "Connect your computers";
         Body.Text = "1. On the computer with your keyboard and mouse, select Host. Choose your local network address and start sharing.\n\n" +
             "2. On the other computer, choose Join. Select the host by name and click Connect. Check that every group in the code matches on both screens before approving.\n\n" +
@@ -218,6 +252,12 @@ public partial class MainWindow : Window
     void CloseModal(bool accept)
     {
         Overlay.IsVisible = false;
+        if (pending != null)
+        {
+            pending.Remember = Remember.IsChecked == true && store != null;
+            pending.Launch = LoginChoice.IsChecked == true;
+            pending = null;
+        }
         answer?.TrySetResult(accept); answer = null;
     }
 }
