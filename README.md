@@ -1,69 +1,66 @@
 # GlideDesk
 
-Use the keyboard and mouse on one Windows, Linux or Mac computer to control up to four others on a trusted IPv4 network. Each computer keeps its own display.
+Use a single keyboard and mouse across **up to five computers**. Move the pointer through a screen edge to control another computer. Pair once and GlideDesk can reconnect after you sign in, even if the host's IP address changes.
 
-[Download a preview build](https://github.com/GPTmadeit/GlideDesk/releases) · [Setup and troubleshooting](QUICKSTART.md)
+[![Desktop checks](https://github.com/GPTmadeit/GlideDesk/actions/workflows/verify.yml/badge.svg)](https://github.com/GPTmadeit/GlideDesk/actions/workflows/verify.yml)
 
-![Two computers connected side by side in GlideDesk](docs/layout.png)
+[Latest release and checksums](https://github.com/GPTmadeit/GlideDesk/releases/latest) · [Setup and troubleshooting](QUICKSTART.md) · [Building and publishing](BUILDING.md)
+
+![GlideDesk host controlling a second computer to its right](docs/layout.png)
+
+## Download
+
+| Platform | Portable download | Requirements |
+| --- | --- | --- |
+| Windows | [Windows x64](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-win-x64.zip) | Standard desktop session |
+| Linux | [Linux x64](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-linux-x64.tar.gz) | X11 with XTest, fontconfig and desktop libraries |
+| macOS | [Apple silicon](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-osx-arm64.zip) · [Intel](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-osx-x64.zip) | macOS 14 or newer, Accessibility and Input Monitoring |
+
+GlideDesk includes its own .NET runtime. Extract it to a permanent, user-writable folder before pairing. Windows builds have no publisher signature. Mac builds are ad hoc signed and lack Apple notarization.
+
+**Upgrading from 0.1.0?** Download the new release on each computer and pair again once. Version 0.1.0 had no persistent identity or built-in updater. Both ends need 0.2.0 or newer.
 
 ## Connect by name
 
-Choose **Host → Start sharing** on the computer with your keyboard and mouse. On the other computer choose **Join**, select the nearby host, and click **Connect**. Verify all eight groups of the code on both displays before approving the connection.
+1. On the computer with the keyboard and mouse, choose **Host → Start sharing**.
+2. On each other computer, choose **Join**, select the host under **Nearby computers**, then click **Connect**. If discovery is blocked, enter the host address manually.
+3. Compare all eight groups of the verification code on both screens. Approve only if they match and you trust the other computer. Leave **Remember this computer and reconnect** checked on both ends. Choose **Start GlideDesk when I sign in** on each computer you want to start automatically.
+4. On the host, click a connected screen and choose its physical position. Hold the pointer at that edge for 140 ms to switch. Cross back through the same edge to return.
 
-![Selecting a nearby host without entering its IP address](docs/nearby.png)
+![GlideDesk showing a nearby computer by name](docs/nearby.png)
 
-Hold the pointer at the assigned edge to switch. Cross back to return. Press **Ctrl + Alt + Esc** on the host for an immediate return, or press it locally on a receiving computer to disconnect it. On macOS use **Control + Option + Esc**.
+| Action | Control |
+| --- | --- |
+| Return to the host immediately | **Ctrl + Alt + Esc** on the host, or **Control + Option + Esc** on a Mac |
+| End remote control locally | The same shortcut on the receiving computer |
+| Keep the pointer on the host temporarily | **Pause** |
+| Adjust switching | Edge delay, pointer speed and corner protection in the side panel |
+| Move or swap screens | Click one connected screen, then another position |
+| Revoke a computer's access | **Settings → Remembered computers → Forget** |
+| Install a newer release | **Settings → Check for updates → Download update**, then reopen GlideDesk |
 
-- Place a computer on any of four edges. Select two connected screens to swap them.
-- Adjust pointer speed and edge delay. Protect corners and pause switching without having to reconnect.
-- A status strip on the host identifies the computer receiving input. Select a connected screen to see round-trip latency.
-- Share plain text on switch only when both computers enable it. The clipboard starts off and is limited to 64 KiB per transfer.
+## Reconnection and updates
 
-## Platform status
+GlideDesk remembers each approved computer's certificate, connection direction and screen edge. At desktop sign-in it can restore the last active session. If the host starts later, the other computer waits and retries. A new device using the same name or IP address cannot inherit approval. **Stop sharing** or **Disconnect** ends automatic resumption until you connect again. Closing an active app preserves the last session for the next launch.
 
-| Package | Native desktop | Preview validation |
-| --- | --- | --- |
-| Windows x64 | User32 hooks and SendInput | Windows 11 launch, desktop bounds, protocol and simulated routing tests. Physical two-PC input remains unverified. |
-| Linux x64 | Xorg grabs and XTest | Two GUI instances on isolated X11 displays and network namespaces, including discovery, pairing, keyboard, mouse, scrolling and return. No native Wayland support. |
-| macOS Apple silicon and Intel | Core Graphics event taps and posting | Cross-built with ad hoc signatures. No Mac runtime test or Apple notarization. |
+![GlideDesk settings showing sign-in, remembered computers and update controls](docs/settings.png)
 
-This preview has no background service, cloud account, saved pairing credentials, file transfer or support for secure desktops. It treats each computer’s displays as a bounding rectangle. Reconnect after changing display geometry.
+GlideDesk checks GitHub Releases after launch. Installing a download requires your action. The app verifies a signed release manifest and checks the SHA-256 digest of the platform archive before replacing the portable application. The old copy is retained in a versioned directory beside the app. If replacement is blocked, use the instructions displayed in Settings or install manually from [Releases](https://github.com/GPTmadeit/GlideDesk/releases).
 
-## Trust model
+## Privacy and trust
 
-GlideDesk announces availability in response to local discovery requests while sharing is active. The UDP discovery name is unauthenticated. The connection uses TLS with a fresh self-signed identity per session at each endpoint. The first 128 bits of the joint certificate fingerprint are displayed in eight groups. Both ends require manual confirmation before input is accepted. Check every group. Anyone you approve as the host can operate applications, access data and type commands on your computer.
+- Use a trusted local network. An approved host can operate applications and type commands on your computer. Revoke access before selling or transferring a device.
+- Discovery uses UDP 41873 and reveals the host's computer name. Connection traffic uses mutually authenticated TLS on TCP 41873. The initial manual verification binds the two self-signed identities. Names and network addresses alone grant no access.
+- Windows protects the saved private identity with current-user DPAPI. Linux and macOS store it in an owner-only file. Keep it private and never copy it between devices. See the [storage and recovery guide](QUICKSTART.md#local-data).
+- Text sharing starts off and requires both computers to opt in. Switching can transfer up to 64 KiB of text, including sensitive clipboard contents.
+- Input and clipboard data travel between the connected computers. GitHub receives requests for release information and downloads. Local control works without internet access.
 
-Input is forwarded during remote focus. The receiver tracks depressed keys and buttons to release them on return or disconnection. A heartbeat stops an unresponsive connection. Host input hooks and the receiver operate with the signed-in user's permissions. See [QUICKSTART.md](QUICKSTART.md) for ports, clipboard behavior and limitations. This preview has not had an independent security audit.
+## Scope and testing
 
-## Development
+Each computer keeps its own display. GlideDesk handles mouse motion, clicks, scroll wheels and physical keyboard input. Each desktop is treated as one bounding rectangle. Use matching keyboard layouts and reconnect after display changes.
 
-Install the .NET 10 SDK and a graphical desktop for your platform.
+Native Wayland, pre-login control, secure desktops, file transfers and clipboard images are unsupported. Applications requiring elevated privileges or exclusive input may ignore events.
 
-```sh
-dotnet build GlideDesk.csproj -c Release
-dotnet run --project GlideDesk.csproj
-dotnet run --project Tests/Checks.csproj -c Release
-```
+The [automated checks](https://github.com/GPTmadeit/GlideDesk/actions/workflows/verify.yml) cover paired TLS, rejection, saved trust, connection loss, identity changes and input routing on Windows, Linux and macOS. Additional end-to-end checks used isolated Linux X11 desktops. The macOS workflow builds both processor variants and smoke-tests the Apple silicon app. Physical mixed-OS desk testing and independent security review remain outstanding.
 
-The checks use loopback TCP and UDP port 41873. They cover all four edges, drag and corner guards, the emergency chord, keyboard maps, protocol bounds, paired TLS connections, opt-in text, rejection and disconnect cleanup. The optional native Linux input test is deliberately restricted to disposable display 187. Run it only on a dedicated test machine with Xvfb, XTest and xdotool installed.
-
-```sh
-env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 GLIDEDESK_TEST_XVFB=yes \
-  xvfb-run -n 187 -s "-screen 0 1024x768x24 -nolisten tcp" \
-  dotnet run --project Tests/Checks.csproj -c Release -- x11
-```
-
-## Package
-
-Use Python 3.11 or newer and a fresh output directory. The packaging script uses the .NET SDK to build self-contained executables, prepares archives with third-party notices, and writes SHA-256 checksums.
-
-```sh
-python package.py --rid win-x64 --out .artifacts/windows
-python package.py --rid linux-x64 --out .artifacts/linux
-python package.py --rid osx-arm64 --out .artifacts/mac-arm
-python package.py --rid osx-x64 --out .artifacts/mac-intel
-```
-
-Omit `--rid` to build all four packages. For Mac builds the script uses native `codesign` on macOS or [rcodesign](https://github.com/indygreg/apple-platform-rs) on other systems. Use `--signer` to specify its path. Ad hoc signing does not establish a publisher identity. Check both architectures on real Macs before deployment.
-
-Third-party licenses are in [Notices](Notices).
+Third-party license notices ship with each archive and are available in [Notices](Notices).
