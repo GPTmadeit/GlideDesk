@@ -53,6 +53,18 @@ public partial class MainWindow : Window
         };
         Help.Click += (_, _) => ShowHelp();
         Primary.Click += (_, _) => StartOrStop();
+        if (WaylandDevice.IsWayland)
+        {
+            KeyDown += (_, e) =>
+            {
+                if (session != null && !host && e.Key == Avalonia.Input.Key.Escape &&
+                    e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Alt))
+                {
+                    e.Handled = true;
+                    StartOrStop();
+                }
+            };
+        }
         Pause.Click += (_, _) => { options.Paused = !options.Paused; Refresh(); };
         Dwell.ValueChanged += (_, _) => UpdateOptions();
         Speed.ValueChanged += (_, _) => UpdateOptions();
@@ -117,7 +129,8 @@ public partial class MainWindow : Window
         Addresses.IsVisible = main; Destination.IsVisible = !main;
         SwitchControls.IsVisible = main;
         AddressTitle.Text = main ? "Network interface" : "Host address";
-        EscapeLabel.Text = main ? "Return to this computer" : "Disconnect from the host";
+        EscapeLabel.Text = main ? "Return to this computer" :
+            WaylandDevice.IsWayland ? "Disconnect with this window focused" : "Disconnect from the host";
         SetMessage(""); Refresh(); if (!main) Search();
     }
     void SetMessage(string text)
@@ -246,7 +259,9 @@ public partial class MainWindow : Window
         Body.Text = "1. On the computer with your keyboard and mouse, select Host. Choose your local network address and start sharing.\n\n" +
             "2. On the other computer, choose Join. Select the host by name and click Connect. Check that every group in the code matches on both screens before approving.\n\n" +
             "3. Select a connected computer on the host, then select its new edge. Hold the cursor against that edge to switch. Cross back to return.";
-        Note.Text = "Use Ctrl + Alt + Esc to return immediately, or press it on the receiving computer to disconnect. On a Mac, use Control + Option + Esc. Closing GlideDesk ends sharing.";
+        Note.Text = WaylandDevice.IsWayland ?
+            "Allow keyboard and pointer access when Wayland asks. On the host, Ctrl + Alt + Esc returns control. On the receiving desktop, click Disconnect or use the shortcut with GlideDesk focused." :
+            "Use Ctrl + Alt + Esc to return immediately, or press it on the receiving computer to disconnect. On a Mac, use Control + Option + Esc. Closing GlideDesk ends sharing.";
         CodePanel.IsVisible = Decline.IsVisible = false; Confirm.Content = "Got it"; Overlay.IsVisible = true; Confirm.Focus();
     }
     void CloseModal(bool accept)

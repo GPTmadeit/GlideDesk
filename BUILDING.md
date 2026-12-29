@@ -16,6 +16,15 @@ env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 GLIDEDESK_TEST_XVFB=yes \
   dotnet run --project Tests/Checks.csproj -c Release -- x11
 ```
 
+## Check Wayland input
+
+The standard tests exercise desktop selection, multi-monitor barriers, protected corners, pausing and role-specific restore tokens without opening a portal. A live check needs two disposable graphical desktop sessions. The Linux application dynamically loads `libei.so.1` on Wayland. Follow [Wayland setup](QUICKSTART.md#wayland-setup) for the runtime dependencies.
+
+1. Open GlideDesk on each desktop. Decline the first permission request and check that the session stops.
+2. Host on one desktop, join from the other, allow keyboard and pointer in both portal dialogs and confirm matching pairing codes.
+3. Open a native Wayland text editor on the receiver. Check edge crossing, motion, typing, clicks, scrolling and return through the same edge. Check **Ctrl + Alt + Esc** on the host, then **Pause** and **Resume**.
+4. End sharing from the desktop controls and verify the peer can no longer send input. Reconnect and check that the desktop’s decision about saving permissions is respected.
+
 ## Package portable builds
 
 Use Python 3.11 or newer and a fresh output directory. The script builds the four self-contained packages, adds notices, and writes SHA256SUMS. On macOS the script signs with Apple's codesign. When cross-building for macOS it expects [rcodesign](https://github.com/indygreg/apple-platform-rs), configurable through `--signer`.
@@ -28,12 +37,12 @@ For a single target, pass `--rid win-x64`, `--rid linux-x64`, `--rid osx-arm64` 
 
 ## Publish a release
 
-1. Update the project version and the Mac bundle version in package.py. Test the release, tag the corresponding commit with a three-part version such as v0.2.0 and use the same version on every target.
+1. Update the project version and the Mac bundle version in package.py. Test the release, tag the corresponding commit with a three-part version such as v0.3.0 and use the same version on every target.
 2. Collect the four final archive files in one directory. Generate SHA256SUMS from these exact archives. Do not edit an archive after signing.
 3. On the Windows publishing account, sign the update manifest with the existing private publisher key stored outside the repository. The following PowerShell example assumes the key path is in GLIDEDESK_PUBLISHER_KEY. Substitute your release version.
 
 ```powershell
-dotnet run --project ReleaseTool -- sign $env:GLIDEDESK_PUBLISHER_KEY 0.2.0 .artifacts/current
+dotnet run --project ReleaseTool -- sign $env:GLIDEDESK_PUBLISHER_KEY 0.3.0 .artifacts/current
 dotnet run --project Tests/Checks.csproj -c Release -- verify .artifacts/current
 ```
 

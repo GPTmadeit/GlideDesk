@@ -22,6 +22,7 @@ if (OperatingSystem.IsWindows())
     using var win = new WindowsDevice();
     Expect(win.Bounds.Valid, "Windows reports desktop bounds");
 }
+WaylandChecks.Run(Expect);
 var device = new Fake();
 var options = new Options();
 var target = new Target();

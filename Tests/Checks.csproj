@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3"/>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16"/>
     <Compile Include="../Core/*.cs"/>
     <Compile Include="../Native/*.cs"/>

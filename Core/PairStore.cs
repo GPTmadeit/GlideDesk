@@ -49,6 +49,13 @@ public sealed class PairStore
         }
         finally { File.Delete(tmp); }
     }
+    string PermissionFile(bool host) => Path.Combine(folder, host ? "capture.token" : "remote.token");
+    internal string? PortalToken(bool host)
+    {
+        string path = PermissionFile(host);
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+    internal void SavePortalToken(bool host, string token) => Write(PermissionFile(host), System.Text.Encoding.UTF8.GetBytes(token), true);
     public X509Certificate2 Identity()
     {
         lock (gate)

@@ -86,8 +86,16 @@ public sealed class Session(bool host, Options options, Func<Request, Cancellati
     {
         try
         {
+            bool wayland = factory == null && WaylandDevice.IsWayland;
+            if (wayland) Status = "Waiting for Wayland permission";
             using var device = factory != null ? factory() : OperatingSystem.IsWindows() ? new WindowsDevice() :
+                wayland ? await WaylandDevice.Open(host, store, stop.Token) :
                 OperatingSystem.IsLinux() ? new X11Device() : (IDevice)new MacDevice();
+            using var revocation = device is WaylandDevice wl ? wl.Closed.Register(() =>
+            {
+                Notice = "Wayland permission ended. Start a new session to resume.";
+                Stop();
+            }) : default;
             using var certificate = store?.Identity() ?? Wire.Identity();
             var saved = store?.Current;
             if (restore && (saved == null || !saved.Resume || saved.Hosting != host))
@@ -330,6 +338,11 @@ public sealed class Session(bool host, Options options, Func<Request, Cancellati
                 }
             }
             catch (OperationCanceledException) { }
+            catch (Exception ex) when (device is WaylandDevice)
+            {
+                Notice = ex.Message;
+                Stop();
+            }
             catch { p.Close(); }
         });
 

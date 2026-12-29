@@ -107,7 +107,7 @@ public partial class MainWindow
         if (!host)
         {
             HintTitle.Text = focus != null ? "Receiving input" : session?.Status ?? "Join a host";
-            Hint.Text = focus != null ? "Press Ctrl + Alt + Esc here to disconnect." :
+            Hint.Text = focus != null ? (WaylandDevice.IsWayland ? "Click Disconnect or stop sharing in your desktop controls." : "Press Ctrl + Alt + Esc here to disconnect.") :
                 peers.Count > 0 ? "Move the host’s pointer across the assigned edge." : "Select a nearby computer by name, then click Connect.";
         }
         else if (picked != null)

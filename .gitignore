@@ -13,3 +13,4 @@ obj/
 *.dpapi
 identity.bin
 devices.json
+*.token

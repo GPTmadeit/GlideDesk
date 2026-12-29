@@ -40,9 +40,8 @@ public sealed class X11Device : IDevice
     PointI anchor, previous;
     public X11Device()
     {
-        if (Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") == "wayland" ||
-            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")))
-            throw new PlatformNotSupportedException("Sign in to a Linux X11 session. Wayland does not allow this X11 input backend.");
+        if (WaylandDevice.IsWayland)
+            throw new PlatformNotSupportedException("The X11 backend requires an X11 session.");
         d = XOpenDisplay(0);
         if (d == 0) throw new IOException("Cannot open the X display.");
         root = XDefaultRootWindow(d);

@@ -13,10 +13,12 @@ Use a single keyboard and mouse across **up to five computers**. Move the pointe
 | Platform | Portable download | Requirements |
 | --- | --- | --- |
 | Windows | [Windows x64](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-win-x64.zip) | Standard desktop session |
-| Linux | [Linux x64](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-linux-x64.tar.gz) | X11 with XTest, fontconfig and desktop libraries |
+| Linux | [Linux x64](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-linux-x64.tar.gz) | [Wayland with desktop portals](QUICKSTART.md#wayland-setup) or X11 with XTest |
 | macOS | [Apple silicon](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-osx-arm64.zip) · [Intel](https://github.com/GPTmadeit/GlideDesk/releases/latest/download/GlideDesk-osx-x64.zip) | macOS 14 or newer, Accessibility and Input Monitoring |
 
 GlideDesk includes its own .NET runtime. Extract it to a permanent, user-writable folder before pairing. Windows builds have no publisher signature. Mac builds are ad hoc signed and lack Apple notarization.
+
+**New in 0.3.0** — Wayland computers can host or join. GlideDesk uses [desktop portals](QUICKSTART.md#wayland-setup) and [libei](https://libinput.pages.freedesktop.org/libei/api/group__libei.html) for input, including in native Wayland applications. The GlideDesk window requires XWayland. Approve keyboard and pointer access when your desktop asks. The desktop may ask again after sign-in, even for a remembered computer. Version 0.2.0 pairings carry over.
 
 **Upgrading from 0.1.0?** Download the new release on each computer and pair again once. Version 0.1.0 had no persistent identity or built-in updater. Both ends need 0.2.0 or newer.
 
@@ -32,7 +34,7 @@ GlideDesk includes its own .NET runtime. Extract it to a permanent, user-writabl
 | Action | Control |
 | --- | --- |
 | Return to the host immediately | **Ctrl + Alt + Esc** on the host, or **Control + Option + Esc** on a Mac |
-| End remote control locally | The same shortcut on the receiving computer |
+| End remote control locally | **Disconnect** or the same shortcut on the receiving computer. On Wayland, focus the GlideDesk window first |
 | Keep the pointer on the host temporarily | **Pause** |
 | Adjust switching | Edge delay, pointer speed and corner protection in the side panel |
 | Move or swap screens | Click one connected screen, then another position |
@@ -59,8 +61,8 @@ GlideDesk checks GitHub Releases after launch. Installing a download requires yo
 
 Each computer keeps its own display. GlideDesk handles mouse motion, clicks, scroll wheels and physical keyboard input. Each desktop is treated as one bounding rectangle. Use matching keyboard layouts and reconnect after display changes.
 
-Native Wayland, pre-login control, secure desktops, file transfers and clipboard images are unsupported. Applications requiring elevated privileges or exclusive input may ignore events.
+Wayland requires InputCapture on the host and RemoteDesktop v2 or later on the receiver, with EIS support for each role. Some desktops lack one or both capabilities. Pre-login control, secure desktops, file transfers and clipboard images are unsupported. Applications requiring elevated privileges or exclusive input may ignore events.
 
-The [automated checks](https://github.com/GPTmadeit/GlideDesk/actions/workflows/verify.yml) cover paired TLS, rejection, saved trust, connection loss, identity changes and input routing on Windows, Linux and macOS. Additional end-to-end checks used isolated Linux X11 desktops. The macOS workflow builds both processor variants and smoke-tests the Apple silicon app. Physical mixed-OS desk testing and independent security review remain outstanding.
+The [automated checks](https://github.com/GPTmadeit/GlideDesk/actions/workflows/verify.yml) cover paired TLS, rejection, saved trust, connection loss, identity changes and input routing on Windows, Linux and macOS. Additional end-to-end checks used isolated Linux X11 desktops and two GNOME 46 Wayland sessions. Other Wayland compositors have not been verified. The macOS workflow builds both processor variants and smoke-tests the Apple silicon app. Physical mixed-OS desk testing and independent security review remain outstanding.
 
 Third-party license notices ship with each archive and are available in [Notices](Notices).

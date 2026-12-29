@@ -22,6 +22,7 @@ public interface IDevice : IDisposable
     void Ungrab(PointI point);
     void Inject(Frame f);
     bool PanicPressed();
+    void EndInput() { }
 }
 
 public interface ITarget
@@ -50,7 +51,11 @@ public sealed class Router(IDevice device, Options options, Func<Edge, ITarget?>
     ScreenRect screen;
     readonly HashSet<int> keys = [], buttons = [];
     bool release;
-    public void Tick(PointI local, bool busy, long now)
+    internal bool Armed(Edge edge) => !options.Paused && locate(edge) is { Alive: true };
+    internal bool ProtectCorners => options.Corners;
+    internal int Dwell => options.Dwell;
+    internal void CancelDwell() => waiting = null;
+    public void Tick(PointI local, bool busy, long now, Edge? barrier = null)
     {
         if (Active is { } target)
         {
@@ -61,6 +66,7 @@ public sealed class Router(IDevice device, Options options, Func<Edge, ITarget?>
         var b = device.Bounds;
         Edge? edge = local.X <= b.X ? Edge.Left : local.X >= b.Right ? Edge.Right :
                      local.Y <= b.Y ? Edge.Top : local.Y >= b.Bottom ? Edge.Bottom : null;
+        if (barrier.HasValue) edge = barrier;
         var inCorner = (local.X < b.X + 40 || local.X > b.Right - 40) &&
                        (local.Y < b.Y + 40 || local.Y > b.Bottom - 40);
         if (busy || options.Paused || now < cooldown || edge == null || (options.Corners && inCorner)
@@ -167,5 +173,6 @@ public sealed class Receiver(IDevice device)
         foreach (var key in keys) try { device.Inject(new(Op.Key, key, 0)); } catch { }
         foreach (var button in buttons) try { device.Inject(new(Op.Button, button, 0)); } catch { }
         keys.Clear(); buttons.Clear();
+        device.EndInput();
     }
 }
